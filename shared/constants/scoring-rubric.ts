@@ -1,0 +1,11 @@
+export const rubricVersion = 'v1.0'
+export const classifications = ['Major improvements needed', 'Needs improvement', 'Good readiness', 'Strong readiness'] as const
+export const dimensions = ['value_proposition', 'call_to_action', 'copywriting', 'trust_credibility', 'conversion_friction', 'content_structure'] as const
+export const rubric = {
+  value_proposition: { weight: 20, anchors: ['Offer unintelligible', 'Offer named but benefit unclear', 'Benefit or audience partly identifiable', 'Clear offer, benefit and audience with limited differentiation', 'Specific differentiated benefit for a clearly identifiable audience'] },
+  call_to_action: { weight: 25, anchors: ['Inspected journey has no discernible next step', 'Actions are ambiguous or conflicting', 'Next step identifiable but generic', 'Specific relevant next step with minor inconsistencies', 'Clear consistent action aligned with offer and expectations'] },
+  copywriting: { weight: 15, anchors: ['Copy obscures the offer', 'Vague or confusing claims dominate', 'Readable copy mixes benefits with unexplained features', 'Clear customer-relevant benefits with minor gaps', 'Precise readable benefits supported by concrete details'] },
+  trust_credibility: { weight: 15, anchors: ['Evidence materially contradicts central claims', 'Significant claims lack identifiable support', 'Some identity or support with important gaps', 'Relevant credible support for most claims', 'Clear identity and specific verifiable support proportionate to the offer'] },
+  conversion_friction: { weight: 15, anchors: ['Observable requirements obstruct the stated next step', 'Conflicting steps or extensive unexplained requirements', 'Some steps or requirements ambiguous', 'Coherent requirements with a minor uncertainty', 'Clear proportionate requirements and explicit next-step expectations'] },
+  content_structure: { weight: 10, anchors: ['Source sequence obscures the offer and action', 'Headings or order fragment essential information', 'Recognizable sections with gaps in sequence', 'Logical semantic flow with minor hierarchy gaps', 'Clear heading hierarchy connects offer, supporting detail and next action'] },
+} satisfies Record<typeof dimensions[number], { weight: number; anchors: [string, string, string, string, string] }>

@@ -1,0 +1,11 @@
+# Worker-only configuration for the opt-in Gemini smoke test
+GEMINI_API_KEY=your-local-api-key
+GEMINI_MODEL=your-gemini-model-id
+
+# Optional loopback-only analysis route, with a separate local D1 budget.
+# ANALYSIS_ENABLED=true
+# ANALYSIS_PROTECTION_MODE=local
+# ANALYSIS_URL_POLICY=allowlist
+# ANALYSIS_ALLOWED_ORIGINS=https://example.com
+# GEMINI_DAILY_LIMIT=10
+# EXTRACTION_DAILY_LIMIT=100

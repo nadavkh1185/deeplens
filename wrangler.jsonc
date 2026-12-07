@@ -1,0 +1,27 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "deeplens",
+  "main": "./worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["global_fetch_strictly_public"],
+  "ratelimits": [
+    {
+      "name": "ANALYSIS_RATE_LIMITER",
+      "namespace_id": "8201",
+      "simple": { "limit": 3, "period": 60 },
+    },
+  ],
+  "assets": {
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api", "/api/*"],
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "deeplens-db",
+      "database_id": "39cb2d7a-2f48-47a1-8694-0b21472919e6",
+      "migrations_dir": "migrations",
+      "remote": false,
+    },
+  ],
+}

@@ -1,0 +1,46 @@
+{
+  "name": "deeplens",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^22.13.0 || ^24.0.0 || >=26.0.0",
+    "npm": ">=11"
+  },
+  "packageManager": "npm@11.20.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "types:worker": "wrangler types",
+    "typecheck": "npm run types:worker && tsc -b",
+    "lint": "eslint . --max-warnings 0",
+    "test": "vitest run",
+    "db:migrate": "wrangler d1 migrations apply deeplens-db --local",
+    "db:status": "wrangler d1 migrations list deeplens-db --local",
+    "db:schema": "wrangler d1 execute deeplens-db --local --command=\"SELECT name, sql FROM sqlite_schema WHERE type = 'table' AND name IN ('analyses', 'llm_logs') ORDER BY name\""
+  },
+  "dependencies": {
+    "hono": "4.13.23",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "1.72.1",
+    "@eslint/js": "10.0.1",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/node": "26.6.11",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "eslint": "10.16.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "tailwindcss": "4.3.5",
+    "typescript": "~6.0.0",
+    "typescript-eslint": "8.74.0",
+    "vite": "8.4.1",
+    "vitest": "5.1.2",
+    "wrangler": "4.171.0"
+  }
+}

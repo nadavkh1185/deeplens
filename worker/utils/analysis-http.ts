@@ -1,0 +1,20 @@
+import type { AnalysisResult } from '../../shared/schemas/report.schema'
+
+const failureStatus: Record<string, number> = {
+  INVALID_REQUEST: 400, INVALID_URL: 400, BLOCKED_DESTINATION: 403,
+  UNSAFE_REDIRECT: 422, REDIRECT_LIMIT_EXCEEDED: 422, PAGE_TOO_LARGE: 422,
+  UNSUPPORTED_CONTENT_TYPE: 422, EXTRACTION_FAILED: 422, INSUFFICIENT_CONTENT: 422,
+  AI_RATE_LIMITED: 429, AI_QUOTA_EXCEEDED: 429,
+  ANALYSIS_RATE_LIMITED: 429, ANALYSIS_DAILY_LIMIT: 429,
+  EXTRACTION_DAILY_LIMIT: 429,
+  ANALYSIS_PROTECTION_UNAVAILABLE: 503, REQUEST_BODY_TIMEOUT: 408,
+  DNS_RESOLUTION_FAILED: 502, PAGE_UNAVAILABLE: 502, AI_INVALID_RESPONSE: 502,
+  AI_PROVIDER_UNAVAILABLE: 503, AI_TIMEOUT: 504, FETCH_TIMEOUT: 504,
+  AI_AUTH_FAILED: 500, AI_NOT_CONFIGURED: 500,
+}
+
+export function analysisHttpStatus(result: AnalysisResult) {
+  if (result.status === 'completed') return 200
+  if (result.status === 'insufficient_evidence') return 422
+  return failureStatus[result.code] ?? 500
+}

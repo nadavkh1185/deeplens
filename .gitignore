@@ -1,0 +1,49 @@
+
+# Dependencies
+node_modules/
+.npm-cache/
+
+# Generated build artifacts
+dist/
+coverage/
+.vite/
+*.tsbuildinfo
+
+# Cloudflare local runtime
+.wrangler/
+worker-configuration.d.ts
+
+# Local testing and development tools
+/tests/
+/tools/
+/vitest.config.ts
+/tsconfig.tests.json
+/tsconfig.tools.json
+/tsconfig.local.json
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+
+# Private credentials and certificates
+.aws/
+*.pem
+*.key
+*.pfx
+
+# Local logs
+*.log
+
+# IDE and agent configuration
+.vscode/
+.idea/
+.codex/
+
+# Operating system files
+.DS_Store
+Thumbs.db
