@@ -40,10 +40,14 @@ function formatLimitation(value: string): string {
 const errorMessages: Record<string, string> = {
   ANALYSIS_DISABLED: "The analysis service is not currently enabled.",
   ANALYSIS_PROTECTION_UNAVAILABLE: "Analysis is temporarily unavailable.",
-  ANALYSIS_RATE_LIMITED: "Too many analysis requests. Wait a minute and try again.",
-  ANALYSIS_DAILY_LIMIT: "The daily analysis budget has been reached. Try again after midnight UTC.",
-  EXTRACTION_DAILY_LIMIT: "The daily page extraction budget has been reached. Try again after midnight UTC.",
-  REQUEST_BODY_TIMEOUT: "The request took too long to upload. Please try again.",
+  ANALYSIS_RATE_LIMITED:
+    "Too many analysis requests. Wait a minute and try again.",
+  ANALYSIS_DAILY_LIMIT:
+    "The daily analysis budget has been reached. Try again after midnight UTC.",
+  EXTRACTION_DAILY_LIMIT:
+    "The daily page extraction budget has been reached. Try again after midnight UTC.",
+  REQUEST_BODY_TIMEOUT:
+    "The request took too long to upload. Please try again.",
   INVALID_REQUEST: "Please enter a valid landing page URL.",
   INVALID_URL: "Please enter a valid HTTP or HTTPS URL.",
   BLOCKED_DESTINATION:
@@ -613,9 +617,9 @@ export default function App() {
           <p className="eyebrow">AI-POWERED LANDING PAGE ANALYSIS</p>
 
           <h1>
-            See deeper.
+            See Deeper
             <br />
-            <span>Convert better.</span>
+            <span>Convert Better</span>
           </h1>
 
           <p className="hero-description">
