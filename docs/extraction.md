@@ -12,15 +12,15 @@ Whitespace is collapsed after accumulating text chunks. Adjacent identical parag
 
 ## Limits and quality
 
-| Resource | Limit |
-| --- | --- |
-| URL and redirect chain | 2,048 characters and 5 redirects |
-| Resolution, redirects, headers and decoded body together | 15 seconds |
-| Accepted page | UTF-8 text/html, 2 MiB decoded |
-| DNS reply | 32 KiB per query, A and AAAA |
-| Parser work | 50,000 elements and 1,500 block candidates |
-| Retained evidence | 250 blocks, 2,000 UTF-16 code units per block, 40,000 across block text |
-| Form metadata | 20 forms, 100 retained fields and 100 submit labels per form |
+| Resource                                                 | Limit                                                                   |
+| -------------------------------------------------------- | ----------------------------------------------------------------------- |
+| URL and redirect chain                                   | 2,048 characters and 5 redirects                                        |
+| Resolution, redirects, headers and decoded body together | 15 seconds                                                              |
+| Accepted page                                            | UTF-8 text/html, 2 MiB decoded                                          |
+| DNS reply                                                | 32 KiB per query, A and AAAA                                            |
+| Parser work                                              | 50,000 elements and 1,500 block candidates                              |
+| Retained evidence                                        | 250 blocks, 2,000 UTF-16 code units per block, 40,000 across block text |
+| Form metadata                                            | 20 forms, 100 retained fields and 100 submit labels per form            |
 
 After the candidate budget fills, a late heading, action or form label can replace lower-priority text. Selection prioritizes these types before prose, then restores document order. The truncated flag records output limits. Parsing can fail on excessively complex HTML. The typical sufficiency threshold is 200 readable characters and 30 words with body evidence. A shorter page can qualify with a heading, paragraph, link/button/form, at least 55 characters and 10 words. Empty pages, script shells and common challenge/error headings can yield insufficient evidence. The thresholds and language patterns are heuristics.
 
@@ -28,7 +28,7 @@ After the candidate budget fills, a late heading, action or form label can repla
 
 Only HTTP(S) with its default port is accepted. The standard URL parser canonicalizes numeric hosts before address checks. Local names, credentials and special-use networks are rejected. Hostnames are resolved through Cloudflare's fixed HTTPS JSON resolver. Both address families and returned CNAME chains are checked. Unclassifiable results fail closed. Each hop uses a fresh GET, explicit headers, manual redirects and default TLS validation. Redirect cycles, HTTPS downgrades, unsupported MIME types and oversized bodies are rejected. The service never navigates extracted links or loads subresources.
 
-**Allowlist policy.** The deployed analysis route requires `ANALYSIS_ENABLED=true` and a nonempty operator-configured `ANALYSIS_ALLOWED_ORIGINS` list of HTTPS origins. Missing enablement or an empty list disables analysis. Invalid origin configuration is a controlled error. The reusable fetcher checks the allowlist before DNS on every hop and excludes configured self hostnames across schemes. The analysis route supplies its request hostname. Before enabling analysis on multiple application hostnames, account for every alias that can route back to the Worker. Request JSON accepts only a URL. Neither the URL nor request headers can select a binding, resolver, transport, or origin policy.
+**Allowlist policy.** The HTTPS origin allowlist remains available as an optional restrictive fallback. When `ANALYSIS_URL_POLICY=allowlist`, the analysis route requires `ANALYSIS_ENABLED=true` and a nonempty operator-configured `ANALYSIS_ALLOWED_ORIGINS` list of HTTPS origins. Missing enablement or an empty list disables analysis. Invalid origin configuration produces a controlled error. The fetcher checks the allowlist before DNS on every hop and excludes configured self hostnames. Request JSON accepts only a URL. Neither the URL nor request headers can select a binding, resolver, transport, or origin policy.
 
 **Hosted routing.** The application configuration explicitly enables `global_fetch_strictly_public`. For global fetch, Cloudflare documents public-Internet routing, including same-zone requests going through its front door. The historical default can send a same-zone request directly to its origin, bypassing mapped Workers and security settings. Public routing can invoke the same Worker again. Cloudflare says the flag has no effect in local workerd and does not govern binding fetches. [Compatibility flag](https://developers.cloudflare.com/workers/configuration/compatibility-flags/#global-fetch-strictly-public) · [Fetch API](https://developers.cloudflare.com/workers/runtime-apis/fetch/)
 
@@ -38,15 +38,13 @@ Only HTTP(S) with its default port is accepted. The standard URL parser canonica
 
 Cloudflare's hosted outbound HTTP isolation is the private-network boundary. The Request API does not let DeepLens pin an arbitrary hostname to the exact address inspected in DNS. Public DNS answers can change between prevalidation and connection. This can change which public address receives a request. Cloudflare documents public outbound routing and internal-network isolation, with no published guarantee matching every application-specific denied range. [Hosted security model](https://developers.cloudflare.com/workers/reference/security-model/#api-design) · [Compatibility flag](https://developers.cloudflare.com/workers/configuration/compatibility-flags/#global-fetch-strictly-public) · [Request API](https://developers.cloudflare.com/workers/runtime-apis/request/#requestinitcfproperties)
 
-The default and deployed URL policy is `allowlist`. A separately authorized hosted build is produced with `npm.cmd run build -- --mode hosted` in `dist/hosted`. Standard Vite development and builds do not include the public-mode capability. Vite preview refuses the hosted artifact selected in Wrangler's generated deploy config. Treat the hosted artifact as deploy-only, including when using other emulators. These build and preview guards are local workflow controls. Request metadata and environment variables are configurable or emulatable and do not attest that the application runs on Cloudflare. Actual isolation depends on the deployed Worker and its audited configuration. [Cloudflare local Request.cf simulation](https://developers.cloudflare.com/workers/testing/miniflare/get-started/#requestcf-object)
+The live analysis route uses production protection and the `public_https` URL policy, allowing eligible public HTTPS landing pages to be analyzed without prior domain registration. The HTTPS origin allowlist remains available as an optional restrictive fallback. The deployed daily budgets are 100 extraction operations and 30 Gemini invocation attempts. The submitted repository includes setup instructions for running the application locally. Local test and diagnostic tooling stays in the development workspace. [Application setup and production policy](../README.md) · [Extraction security](extraction.md#hosted-acceptance)
 
 A separately authorized hosted deployment can set `ANALYSIS_URL_POLICY=public_https`, retain `ANALYSIS_PROTECTION_MODE=production`, and set `ANALYSIS_DISPATCH_HOSTNAMES` to a nonempty comma-separated list of DNS hostnames without schemes, ports, paths or wildcards. Inventory custom domains, workers.dev addresses, preview URLs and other dispatch aliases before enabling the mode. The active request hostname is added. All configured names are rejected on the initial URL, redirects and CNAME hops visible in DNS answers. Public mode accepts HTTPS only, requires HTTPS ingress and production protection, and uses global fetch for website traffic. The analysis endpoint remains POST-only. DNS visibility is limited to returned records and cannot enumerate hidden routing or unrelated reverse proxies.
 
-The allowlist and hosted public HTTPS analysis modes share a daily extraction budget. DeepLens reserves one operation after checking the initial URL policy and before DNS or page fetch. Existing limits cap each operation at six page hops with up to two DNS queries per hostname hop. At the deployed daily limit of 100, up to 1,800 application DNS and page subrequests can result from operations reserved that day. Redirects stay within one reservation. The per-client rate limiter and post-extraction Gemini invocation budget protect separate resources. [Analysis protection settings](analysis.md#analysis-abuse-and-quota-protection)
-
 ### Hosted acceptance
 
-Staging observations covered diagnostic authentication, malformed and rejected URLs, HTTPS enforcement, prohibited IPv4 and IPv6 targets, direct self-target rejection, successful public HTTPS extraction, native rate limiting, and recording an extraction reservation in remote D1. The temporary diagnostic and its secret were removed. Production analysis runs under the origin allowlist.
+Staging observations covered diagnostic authentication, malformed and rejected URLs, HTTPS enforcement, prohibited IPv4 and IPv6 targets, direct self-target rejection, successful public HTTPS extraction, native rate limiting, and recording an extraction reservation in remote D1. The temporary diagnostic and its secret were removed. Production analysis now runs under the `public_https` URL policy. Following activation, a previously unregistered website, ZALORA Indonesia (https://www.zalora.co.id/), was successfully analyzed with an overall score of 88/100 and 100% rubric coverage.
 
 Hosted acceptance for public HTTPS mode is partial. Controlled DNS changes, TLS mismatch, redirect behavior, credential forwarding isolation, and concurrent quota exhaustion were not fully verified on hosted infrastructure. An application rejection before fetch verifies that application control only. Local tests likewise do not establish the hosted network boundary.
 
